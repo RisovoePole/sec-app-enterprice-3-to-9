@@ -41,3 +41,8 @@ result-*
 
 # OS
 .DS_Store
+
+docs/tasks/
+
+# Lab tasks (kept local only)
+docs/tasks/

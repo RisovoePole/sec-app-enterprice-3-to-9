@@ -60,4 +60,3 @@ Entity: `CustomerEntity`, `SupportTicketEntity`, `SupportCommentEntity`, `Suppor
 ## Отчёты
 
 - `docs/reports/lab3.md` ... `docs/reports/lab9.md`
-- Задания: `docs/tasks/lab3.md` ... `docs/tasks/lab9.md`
