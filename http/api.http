@@ -1,0 +1,152 @@
+### Lab 7/8/9 HTTP checks - Support Ticket variant
+
+@baseUrl = http://localhost:8080
+
+### Get CSRF token (lab9)
+GET {{baseUrl}}/api/csrf
+
+### Login as USER (session-based, form login)
+# @name loginUser
+POST {{baseUrl}}/login
+Content-Type: application/x-www-form-urlencoded
+
+username=user&password=user123
+
+### Login as ADMIN
+# @name loginAdmin
+POST {{baseUrl}}/login
+Content-Type: application/x-www-form-urlencoded
+
+username=admin&password=admin123
+
+### List tickets (GET)
+GET {{baseUrl}}/api/tickets
+
+### List tickets filtered by status
+GET {{baseUrl}}/api/tickets?status=OPEN
+
+### Get ticket by id
+GET {{baseUrl}}/api/tickets/1
+
+### Get ticket by missing id (expect 404)
+GET {{baseUrl}}/api/tickets/999999
+
+### Create customer (POST, 201)
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+X-XSRF-TOKEN: {{csrf}}
+
+{
+  "name": "Victor",
+  "email": "victor.lab7@example.com"
+}
+
+### List customers
+GET {{baseUrl}}/api/customers
+
+### Get customer by id
+GET {{baseUrl}}/api/customers/1
+
+### Create agent
+POST {{baseUrl}}/api/agents
+Content-Type: application/json
+X-XSRF-TOKEN: {{csrf}}
+
+{
+  "name": "Alice",
+  "email": "alice.lab7@support.local",
+  "active": true
+}
+
+### List agents
+GET {{baseUrl}}/api/agents
+
+### Get agent by id
+GET {{baseUrl}}/api/agents/1
+
+### Create ticket (POST, 201) - main business resource
+POST {{baseUrl}}/api/tickets
+Content-Type: application/json
+X-XSRF-TOKEN: {{csrf}}
+
+{
+  "customerId": 1,
+  "categoryId": 1,
+  "subject": "Payment failed",
+  "priorityValue": 5
+}
+
+### Assign ticket (PUT business operation)
+PUT {{baseUrl}}/api/tickets/1/assign
+Content-Type: application/json
+X-XSRF-TOKEN: {{csrf}}
+
+{
+  "agentId": 1
+}
+
+### Add comment
+POST {{baseUrl}}/api/tickets/1/comments
+Content-Type: application/json
+X-XSRF-TOKEN: {{csrf}}
+
+{
+  "author": "customer",
+  "text": "I was charged twice"
+}
+
+### Close ticket (PUT business state)
+PUT {{baseUrl}}/api/tickets/1/close
+Content-Type: application/json
+X-XSRF-TOKEN: {{csrf}}
+
+{
+  "resolution": "Refund completed"
+}
+
+### Delete ticket (204, only CLOSED by demo rule)
+DELETE {{baseUrl}}/api/tickets/1
+X-XSRF-TOKEN: {{csrf}}
+
+### Lab 8 validation error (400)
+POST {{baseUrl}}/api/tickets
+Content-Type: application/json
+X-XSRF-TOKEN: {{csrf}}
+
+{
+  "customerId": 1,
+  "categoryId": 1,
+  "subject": "",
+  "priorityValue": 99
+}
+
+### Lab 8 malformed JSON (400)
+POST {{baseUrl}}/api/tickets
+Content-Type: application/json
+X-XSRF-TOKEN: {{csrf}}
+
+{ "customerId": 1, "categoryId": 1, "subject": "broken", "priorityValue": 
+
+### Lab 8 business conflict (409) - close without resolution
+PUT {{baseUrl}}/api/tickets/2/close
+Content-Type: application/json
+X-XSRF-TOKEN: {{csrf}}
+
+{
+  "resolution": ""
+}
+
+### Lab 9: /api/orders compatibility endpoint list
+GET {{baseUrl}}/api/orders
+
+### Lab 9: USER DELETE should be 403
+DELETE {{baseUrl}}/api/orders/1
+X-XSRF-TOKEN: {{csrf}}
+
+### Lab 9: ADMIN DELETE should be 204
+DELETE {{baseUrl}}/api/orders/1
+X-XSRF-TOKEN: {{csrf}}
+
+### Logout
+POST {{baseUrl}}/logout
+X-XSRF-TOKEN: {{csrf}}
